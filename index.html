@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Blackboard — black.imby.gg</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- Toolbar -->
+  <div id="toolbar" class="toolbar">
+
+    <!-- Tools -->
+    <div class="tool-group" id="tools">
+      <button class="tool-btn active" id="tool-chalk" data-tool="chalk" title="Chalk">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="4" height="16" rx="1.5" fill="currentColor" opacity="0.9"/><rect x="5" y="17" width="2" height="4" rx="0.5" fill="currentColor" opacity="0.5"/></svg>
+        <span>Chalk</span>
+      </button>
+      <button class="tool-btn" id="tool-marker" data-tool="marker" title="Marker">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="5" ry="8" fill="currentColor"/><polygon points="10,18 14,18 12,23" fill="currentColor"/></svg>
+        <span>Marker</span>
+      </button>
+      <button class="tool-btn" id="tool-spray" data-tool="spray" title="Spray Paint">
+        <svg viewBox="0 0 24 24"><rect x="5" y="8" width="10" height="13" rx="2" fill="currentColor"/><rect x="13" y="5" width="3" height="5" rx="1" fill="currentColor"/><circle cx="17" cy="5" r="1.5" fill="currentColor"/><circle cx="3" cy="5" r="1" fill="currentColor" opacity="0.6"/><circle cx="5" cy="3" r="1" fill="currentColor" opacity="0.6"/><circle cx="7" cy="5" r="1" fill="currentColor" opacity="0.4"/></svg>
+        <span>Spray</span>
+      </button>
+      <button class="tool-btn" id="tool-neon" data-tool="neon" title="Neon Glow">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.15"/></svg>
+        <span>Neon</span>
+      </button>
+      <button class="tool-btn" id="tool-eraser" data-tool="eraser" title="Eraser">
+        <svg viewBox="0 0 24 24"><rect x="3" y="10" width="14" height="9" rx="1.5" fill="currentColor"/><line x1="3" y1="19" x2="21" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 10L17 3l4 4-7 7" fill="currentColor" opacity="0.6"/></svg>
+        <span>Eraser</span>
+      </button>
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Colors -->
+    <div class="tool-group" id="colors">
+      <div class="color-swatches">
+        <button class="color-btn active" data-color="#FFFFFF" style="--c:#FFFFFF" title="White"></button>
+        <button class="color-btn" data-color="#FFE566" style="--c:#FFE566" title="Yellow"></button>
+        <button class="color-btn" data-color="#66FF88" style="--c:#66FF88" title="Green"></button>
+        <button class="color-btn" data-color="#FF6688" style="--c:#FF6688" title="Pink"></button>
+        <button class="color-btn" data-color="#66AAFF" style="--c:#66AAFF" title="Blue"></button>
+        <button class="color-btn" data-color="#FF9944" style="--c:#FF9944" title="Orange"></button>
+        <button class="color-btn" data-color="#CC66FF" style="--c:#CC66FF" title="Purple"></button>
+        <button class="color-btn" data-color="#FF4444" style="--c:#FF4444" title="Red"></button>
+        <button class="color-btn" data-color="#44DDDD" style="--c:#44DDDD" title="Cyan"></button>
+      </div>
+      <label class="custom-color-wrap" title="Custom color">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor" opacity="0.3"/><circle cx="8" cy="10" r="2" fill="#FF6688"/><circle cx="14" cy="8" r="2" fill="#66AAFF"/><circle cx="16" cy="14" r="2" fill="#66FF88"/><circle cx="10" cy="16" r="2" fill="#FFE566"/></svg>
+        <input type="color" id="custom-color" value="#FFFFFF">
+      </label>
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Brush size -->
+    <div class="tool-group size-group">
+      <span class="group-label">Size</span>
+      <div class="size-dots">
+        <button class="size-btn" data-size="3" title="Small"><span class="dot" style="--s:6px"></span></button>
+        <button class="size-btn active" data-size="10" title="Medium"><span class="dot" style="--s:12px"></span></button>
+        <button class="size-btn" data-size="22" title="Large"><span class="dot" style="--s:20px"></span></button>
+        <button class="size-btn" data-size="45" title="XL"><span class="dot" style="--s:30px"></span></button>
+      </div>
+      <input type="range" id="size-slider" min="1" max="100" value="10" class="size-slider">
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Opacity -->
+    <div class="tool-group size-group">
+      <span class="group-label">Opacity</span>
+      <input type="range" id="opacity-slider" min="5" max="100" value="90" class="size-slider">
+    </div>
+
+    <div class="separator"></div>
+
+    <!-- Actions -->
+    <div class="tool-group actions-group">
+      <button class="action-btn" id="btn-undo" title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor"/></svg>
+        <span>Undo</span>
+      </button>
+      <button class="action-btn" id="btn-redo" title="Redo (Ctrl+Y)">
+        <svg viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 15.7C4.95 12.81 7.7 10.5 11 10.5c2 0 3.77.72 5.13 1.88L13 15.5h9v-9l-3.6 4.1z" fill="currentColor"/></svg>
+        <span>Redo</span>
+      </button>
+      <button class="action-btn" id="btn-clear" title="Clear Canvas">
+        <svg viewBox="0 0 24 24"><path d="M5 13H3v-2h2V9H3V7h2V5h2v2h2V5h2v2h2V5h2v2h2V5h2v2h-2v2h2v2h-2v2h2v2h-2v2h-2v-2h-2v2h-2v-2H9v2H7v-2H5v2H3v-2h2v-2zm2 0v-2H5v2h2zm0-4V7H5v2h2zm4 4v-2H9v2h2zm0-4V7H9v2h2zm4 4v-2h-2v2h2zm0-4V7h-2v2h2z" fill="currentColor"/></svg>
+        <span>Clear</span>
+      </button>
+      <button class="action-btn" id="btn-save" title="Save Image">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill="currentColor"/></svg>
+        <span>Save</span>
+      </button>
+      <button class="action-btn" id="btn-fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" id="fs-icon"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" fill="currentColor"/></svg>
+        <span>Fullscreen</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating cursor indicator -->
+  <div id="cursor-ring"></div>
+
+  <!-- Toast notifications -->
+  <div id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

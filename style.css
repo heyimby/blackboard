@@ -1,0 +1,387 @@
+/* ============================================================
+   Blackboard — black.imby.gg
+   Optimised for Vibe S1 touchscreen (55" 4K) + stylus
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none; /* prevent browser pan/zoom on canvas */
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Canvas ─────────────────────────────────────────────── */
+#canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: none; /* we draw our own cursor ring */
+  touch-action: none;
+}
+
+/* ── Custom cursor ring ──────────────────────────────────── */
+#cursor-ring {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid rgba(255,255,255,0.7);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.12s ease, height 0.12s ease, border-color 0.12s ease;
+  mix-blend-mode: difference;
+  z-index: 9999;
+  will-change: transform;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────── */
+.toolbar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: rgba(18, 18, 22, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 22px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.6),
+    0 2px 8px rgba(0,0,0,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  z-index: 1000;
+  user-select: none;
+  transition: opacity 0.3s ease;
+}
+
+.toolbar.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.separator {
+  width: 1px;
+  height: 44px;
+  background: rgba(255,255,255,0.12);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+/* ── Tool groups ─────────────────────────────────────────── */
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.group-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-right: 4px;
+}
+
+/* ── Tool buttons ────────────────────────────────────────── */
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 10px;
+  min-width: 60px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.tool-btn svg {
+  width: 26px;
+  height: 26px;
+  transition: transform 0.15s ease;
+}
+
+.tool-btn span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.tool-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.8);
+}
+
+.tool-btn:hover svg {
+  transform: scale(1.1);
+}
+
+.tool-btn.active {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+}
+
+.tool-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2.5px;
+  background: var(--accent, #fff);
+  border-radius: 2px;
+}
+
+/* ── Color swatches ──────────────────────────────────────── */
+.color-swatches {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.color-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  background: var(--c);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.color-btn:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 12px var(--c), 0 0 4px var(--c);
+}
+
+.color-btn.active {
+  border-color: #fff;
+  transform: scale(1.25);
+  box-shadow: 0 0 16px var(--c), 0 0 6px var(--c);
+}
+
+.custom-color-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,0.3);
+  cursor: pointer;
+  color: rgba(255,255,255,0.5);
+  transition: all 0.12s ease;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.custom-color-wrap svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+
+.custom-color-wrap:hover {
+  border-color: rgba(255,255,255,0.7);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+#custom-color {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+/* ── Size group ──────────────────────────────────────────── */
+.size-group {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.size-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.12s ease;
+}
+
+.size-btn:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+.size-btn.active .dot {
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255,255,255,0.5);
+}
+
+.dot {
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* ── Range slider ────────────────────────────────────────── */
+.size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 110px;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255,255,255,0.4);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.size-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.size-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255,255,255,0.4);
+  cursor: pointer;
+}
+
+/* ── Action buttons ──────────────────────────────────────── */
+.actions-group {
+  gap: 2px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 10px;
+  min-width: 54px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.action-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.action-btn span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.action-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
+}
+
+.action-btn:active {
+  transform: scale(0.94);
+}
+
+#btn-clear:hover {
+  color: #ff6688;
+}
+
+/* ── Toast ────────────────────────────────────────────────── */
+#toast {
+  position: fixed;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(30,30,36,0.92);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 24px;
+  border-radius: 100px;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  z-index: 2000;
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+#toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Toolbar hide toggle (double-tap top area to hide/show) ─ */
+#toolbar-toggle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  z-index: 999;
+}
+
+/* ── Scrollbar removal ───────────────────────────────────── */
+::-webkit-scrollbar { display: none; }
